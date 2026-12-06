@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A failed image read now names the likely plugin × Harness version mismatch first, then the README's version-self-check section and the Host's reasons. Thanks @Garnerye (#114, #115).
+- Forget the `readAttachment` form learned from the previous connection on `connection/reset`, so a page that outlives a Host upgrade re-probes the contract instead of reusing the wrong one. Thanks @Garnerye (#114, #115).
+- Add the 0.2.2 `session.readAttachment` contract (`packages/api/session-controller/src/client/contract/session.ts`) to the compat gate, and document the plugin × Harness version self-check in `README.md` and `README.en.md` (#114).
+
 ## 0.4.1 — 2026-11-23
 
 - Full-screen image lightbox (`ImageLightbox`) for reader image attachments: opens at fitted 100% while small images keep natural pixels; wheel zooms `0.5×–8×` around the pointer (safe under rapid same-frame wheel bursts, ignores `deltaY === 0` horizontal wheel); drag pans 1:1 with a 15% keep-visible clamp on release; `Space`, `0`, or the zoom button resets to 100% centred; double-clicking the caption copies the path through `writeClipboard`; mounts `<dialog>` only while open and restores focus to the opener button on close. Includes unit and headless Chromium browser tests. Thanks @hansomgar (#106, #108).

@@ -11,6 +11,8 @@ const harness = resolve(process.env.DSHX_HARNESS?.trim() || readFileSync(join(ho
 const baselineFile = join(root, 'compat/harness.json');
 const ts = createRequire(join(root, 'package.json'))('typescript');
 const files = [
+  // The 0.2.2 readAttachment contract: a change here breaks durable images.
+  'packages/api/session-controller/src/client/contract/session.ts',
   'packages/client/ui-slots/src/index.ts',
   'packages/client/ui-slots/src/renderer.ts',
   'packages/client/ui-renderer/src/client/registry.ts',

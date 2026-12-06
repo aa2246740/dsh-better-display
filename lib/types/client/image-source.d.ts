@@ -6,7 +6,10 @@
  * verify every field of it. The plugin runs on both, and the wrong form fails
  * at the wire boundary, which surfaced as "image failed to load" in the
  * Reader's tool results. Try the form this build prefers, fall back to the
- * other, and remember whichever form the running Host actually accepted.
+ * other, and remember whichever form the running Host actually accepted. A
+ * Host reconnect forgets that memory ({@link resetAttachmentForm}), and when
+ * both forms fail the error names a plugin/Host version mismatch first, since
+ * that is the usual cause of a durable image that never loads.
  *
  * @module
  */
@@ -46,7 +49,7 @@ export interface AttachmentReader {
 }
 /** The two call shapes a Harness Client may expose. */
 type Form = 'reference' | 'id';
-/** Forget the learned form (tests, or a Host reconnect that swapped versions). */
+/** Forget the learned form: tests, or a Host reconnect (connection/reset) that swapped versions. */
 export declare function resetAttachmentForm(): void;
 /**
  * Bind a session lookup to an image loader. The returned function is async so
