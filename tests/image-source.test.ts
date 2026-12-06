@@ -133,7 +133,7 @@ test('the media type falls back to the reference when the receipt omits it', asy
   assert.equal(image.mediaType, 'image/png');
 });
 
-test('a read that fails in both forms names every reason instead of staying silent', async () => {
+test('a read that fails in both forms names the likely version mismatch and every reason', async () => {
   resetAttachmentForm();
   await assert.rejects(
     readImageAttachment(
@@ -145,10 +145,44 @@ test('a read that fails in both forms names every reason instead of staying sile
       },
       REF
     ),
-    /无法读取会话图片（reference: session\/attachment-invalid: gone; id: session\/attachment-invalid: gone）/u
+    /无法读取会话图片：宿主 readAttachment 契约可能与当前插件版本不匹配[\s\S]*reference: session\/attachment-invalid: gone; id: session\/attachment-invalid: gone/u
   );
   // A rejected read teaches nothing: the preferred form is unchanged.
   assert.equal(preferredAttachmentForm(), 'reference');
+});
+
+test('a Host reconnect forgets the learned form so the next image re-probes', async () => {
+  resetAttachmentForm();
+  // A 0.2.1 Host teaches the id form.
+  await readImageAttachment(
+    {
+      readAttachment: async argument =>
+        argument === REF.attachmentId
+          ? { ok: true, value: { data: Uint8Array.of(9) } }
+          : { ok: false, error: { code: 'session/attachment-invalid', message: 'bad reference' } }
+    },
+    REF
+  );
+  assert.equal(preferredAttachmentForm(), 'id');
+  resetAttachmentForm();
+  const calls: unknown[] = [];
+  await readImageAttachment(
+    {
+      readAttachment: async argument => {
+        calls.push(argument);
+        return receipt(argument);
+      }
+    },
+    REF
+  );
+  // The next connection is a 0.2.2 Host: the reference goes first again.
+  assert.deepEqual(calls, [REF]);
+  assert.equal(preferredAttachmentForm(), 'reference');
+});
+
+test('the client subscribes the reset to the host connection', () => {
+  const source = readFileSync(new URL('../src/client/index.tsx', import.meta.url), 'utf8');
+  assert.match(source, /ctx\.on\('connection\/reset', resetAttachmentForm\)/u);
 });
 
 test('a thrown read is retried in the other form instead of aborting', async () => {

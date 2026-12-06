@@ -2,6 +2,7 @@
   "harnessVersion": "0.2.2-rc.5",
   "harnessCommit": "9c2670d3bce5275e0d1610272958121af87787bb",
   "hashes": {
+    "packages/api/session-controller/src/client/contract/session.ts": "e9f9c728e3428acdc5747ba4e753bac77be2830a9e954ed13c2b2e8465e549a0",
     "packages/client/ui-slots/src/index.ts": "88b9a30149c01827ee85dffc0050a723bf3dd7e8485856704804a681eb9c66d7",
     "packages/client/ui-slots/src/renderer.ts": "e2f5710f2d7e2459c7ace8fb735bcce0c2c0853935ea8a2e2acd949ea8a1d6ab",
     "packages/client/ui-renderer/src/client/registry.ts": "6b8b6b969d8bcf0314ea20438a223f3a90e1bd516571faecae5c3c01008ecf21",
