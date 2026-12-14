@@ -28,9 +28,9 @@ Object.assign(globalThis, {
         captured = payload.factory(() => {
           throw new Error('slot client bundle required an unexpected module');
         });
-      },
-    },
-  },
+      }
+    }
+  }
 });
 try {
   await import(pathToFileURL(file).href);
