@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { memo } from 'react';
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots';
+import { SlotCore } from './slot-core.js';
 import {
   acceptMirroredChatNode,
   mirrorOfficialSlot,

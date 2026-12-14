@@ -1,7 +1,7 @@
 import type {} from '@deepseek-ai/dsh-session-turn-outline/types';
 import type {} from '@deepseek-ai/dsh-agent/types';
 import { Fragment, memo, useCallback, useContext, useEffect, useId, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 import type { ChatConversationViewNode, ChatNode, ChatNodeKind, ChatNodeOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client';
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store';
 import { JsonBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives';
@@ -10,7 +10,8 @@ import { AssistantNode } from './AssistantNode.js';
 import { ToolActivity, ToolMedia } from './ToolActivity.js';
 import { OfficialNode, OfficialTail } from './OfficialContent.js';
 import { chatNodeOwner } from './chat-node-owner.js';
-import { OFFICIAL_SEATS, readerGroupAction } from './official-slots.js';
+import { callStringOpenView, selectConversationView } from './conversation-view.js';
+import { OFFICIAL_SEATS, readerGroupAction, readerPresentation } from './official-slots.js';
 import { preparingLabel, readerFlow } from './tool-activity.js';
 import { Disclosure, ProcessFragment, RetiringTurnContext, RetiringTurns, StatusText, useMotionAllowed, usePinnedSelection, useReadingScroll } from './motion.js';
 import { StreamMotionContext } from './streaming.js';
@@ -142,8 +143,16 @@ const CompactionDivider = memo(function CompactionDivider({ data }: {
   );
 });
 
+/** 0.2 compaction data is always a summary. 0.3 can also be in-progress. */
+function compactionBody(data: { kind?: string; status?: string; error?: string; summary?: string | null; shadowedItemCount?: number | null; shadowedTokenCount?: number | null }): ReactNode {
+  if (data.kind !== 'compaction-progress') return <CompactionDivider data={data} />;
+  if (data.status === 'running') return <div className={css.notice} role="status">正在压缩上下文</div>;
+  if (data.status === 'interrupted') return <div className={css.notice}>上下文压缩已中断</div>;
+  return <div className={css.notice}>{data.error ? `上下文压缩未成功：${data.error}` : '上下文压缩已结束'}</div>;
+}
+
 const ProcessNode = memo(function ProcessNode({ useChat, t, nodeKey, open, motion, onRead, returnFocusTo }: Pick<ReaderProps, 'useChat' | 't'> & {
-  nodeKey: string; open: boolean; motion: boolean; onRead: () => void; returnFocusTo: RefObject<HTMLButtonElement>;
+  nodeKey: string; open: boolean; motion: boolean; onRead: () => void; returnFocusTo: { readonly current: HTMLElement | null };
 }) {
   const node = useChat(snapshot => snapshot.nodes.get(nodeKey));
   if (!node || node.visibility === 'hidden') return null;
@@ -167,7 +176,7 @@ const ProcessNode = memo(function ProcessNode({ useChat, t, nodeKey, open, motio
       content = node.data.compaction ? <CompactionDivider data={node.data.compaction} /> : null;
     }
   }
-  else if (isNode(node, 'compaction')) content = <CompactionDivider data={node.data} />;
+  else if (isNode(node, 'compaction')) content = compactionBody(node.data);
   else if (isNode(node, 'command')) content = <JsonBlock label="命令记录" payload={node.data} truncatedLabel={truncatedJsonLabel} />;
   return content && <ProcessFragment open={open} motion={motion} onRead={onRead} returnFocusTo={returnFocusTo} nodeKey={nodeKey} framed>{content}</ProcessFragment>;
 });
@@ -197,7 +206,7 @@ const MainNode = memo(function MainNode({ useChat, nodeKey, boundary, pinned, pr
     if (official) {
       const turn = node.location.kind === 'turn' || node.location.kind === 'step' ? node.location.turn : undefined;
       const owner: ChatNodeOwnerProps & Pick<ReaderProps, 'sessionId'> = { ...chatNodeOwner(render, official), sessionId: render.sessionId };
-      const options = { hookContext: { turnData: turn?.data, disclosureReset, useGroupAction: readerGroupAction }, fallback };
+      const options = { hookContext: { turnData: turn?.data, disclosureReset, useGroupAction: readerGroupAction, usePresentation: readerPresentation }, fallback };
       rendered = node.kind === 'user'
         ? official.renderSlot(OFFICIAL_SEATS.nodes, { ...owner, node }, { ...options, entryKey: 'user' })
         : official.renderSlot(OFFICIAL_SEATS.nodes, { ...owner, node }, { ...options, entryKey: 'steering' });
@@ -244,7 +253,10 @@ const MainNode = memo(function MainNode({ useChat, nodeKey, boundary, pinned, pr
   // look like it handled a case that cannot occur.
   return <OfficialNode {...render} node={node} fallback={<div className={css.unknown} data-reader-anchor>
     <p>此记录类型暂未接入阅读页：{node.kind}</p>
-    {render.official && <button type="button" className={css.textButton} onClick={() => render.official!.openView('chat', node.key)}>在对话中查看</button>}
+    {render.official && <button type="button" className={css.textButton} onClick={() => {
+      callStringOpenView(render.official!.openView, 'chat', node.key);
+      selectConversationView(render.sessionId, 'chat');
+    }}>在对话中查看</button>}
     <JsonBlock label="查看原始记录" payload={node.data} truncatedLabel={truncatedJsonLabel} />
   </div>} />;
 });
@@ -305,7 +317,7 @@ const DeliverableChip = memo(function DeliverableChip({ path, openFile, revealFi
   openMode: DeliverableOpenMode;
 }) {
   const [status, setStatus] = useState<'idle' | 'opened' | 'copied' | 'revealed'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const flash = (next: 'opened' | 'copied' | 'revealed') => {
     setStatus(next);
@@ -538,7 +550,8 @@ const TurnGroup = memo(function TurnGroup({ group, motion, autoFold, pinnedKeys,
     officialImageLoader: props.officialImageLoader, officialFileMentions: props.officialFileMentions,
     officialPreviewFile: props.officialPreviewFile,
     officialHost: props.officialHost, openView: props.openView,
-  }), [props.renderSlot, props.renderSlotChain, props.officialImageLoader, props.officialFileMentions, props.officialPreviewFile, props.officialHost, props.openView]);
+    inspectCall: props.inspectCall, inspectRequest: props.inspectRequest,
+  }), [props.renderSlot, props.renderSlotChain, props.officialImageLoader, props.officialFileMentions, props.officialPreviewFile, props.officialHost, props.openView, props.inspectCall, props.inspectRequest]);
   const cwd = props.useSessions(state => state.byId[props.sessionId]?.cwd);
   const runMs = turn?.start && turn?.end ? Math.max(0, turn.end.time - turn.start.time) : undefined;
   const metrics = useMemo(() => ({

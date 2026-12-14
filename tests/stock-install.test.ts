@@ -20,17 +20,18 @@ const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
   engines?: { dsh?: string };
 };
 
-// Two Harness lines are supported: 0.2.1 (rc.1 onward, including stable 0.2.1) and
-// 0.2.2 from rc.5 (including stable 0.2.2). The `-0` bounds keep 0.2.2-rc.1..rc.4
-// and every 0.2.3 prerelease out. The Host's installer evaluates `engines.dsh`
-// with `includePrerelease: true` (packages/boot/app-boot/src/plugin-compatibility.ts),
+// Three Harness lines are supported: 0.2.1 (rc.1 onward, including stable 0.2.1),
+// 0.2.2 from rc.5 (including stable 0.2.2), and 0.3.0 from rc.1 (including stable
+// 0.3.0). The `-0` bounds keep 0.2.2-rc.1..rc.4, every 0.2.3 prerelease, 0.3.0
+// alphas, and 0.3.1 out. The Host's installer evaluates `engines.dsh` with
+// `includePrerelease: true` (packages/boot/app-boot/src/plugin-compatibility.ts),
 // so the assertions run under both npm's and the Host's semver semantics.
-const HARNESS_PEER = '>=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.5 <0.2.3-0';
+const HARNESS_PEER = '>=0.2.1-rc.1 <0.2.2-0 || >=0.2.2-rc.5 <0.2.3-0 || >=0.3.0-rc.1 <0.3.1-0';
 
-const ACCEPTED = ['0.2.1-rc.1', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.5', '0.2.2-rc.6', '0.2.2'];
-const REJECTED = ['0.2.1-alpha.1', '0.2.0-rc.2', '0.2.0', '0.1.7-rc.2', '0.2.2-alpha.3', '0.2.2-rc.1', '0.2.2-rc.4', '0.2.3-rc.1', '0.2.3'];
+const ACCEPTED = ['0.2.1-rc.1', '0.2.1-rc.5', '0.2.1', '0.2.2-rc.5', '0.2.2-rc.6', '0.2.2', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0'];
+const REJECTED = ['0.2.1-alpha.1', '0.2.0-rc.2', '0.2.0', '0.1.7-rc.2', '0.2.2-alpha.3', '0.2.2-rc.1', '0.2.2-rc.4', '0.2.3-rc.1', '0.2.3', '0.3.0-alpha.1', '0.3.1-rc.1', '0.3.1'];
 
-test('Harness peer range accepts the 0.2.1 line and 0.2.2 from rc.5, under npm and Host semver', () => {
+test('Harness peer range accepts 0.2.1, 0.2.2 from rc.5, and 0.3.0 from rc.1, under npm and Host semver', () => {
   const peers = Object.entries(pkg.peerDependencies).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'));
   assert.ok(peers.length >= 12);
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { engines?: { dsh?: string } };
@@ -44,11 +45,11 @@ test('Harness peer range accepts the 0.2.1 line and 0.2.2 from rc.5, under npm a
   }
 });
 
-test('cordis peer accepts the cordis line of both Harness lines', () => {
+test('cordis peer accepts the cordis line of each supported Harness line', () => {
   const range = pkg.peerDependencies['@deepseek-ai/cordis']!;
-  // 0.2.1-rc.5 packages peer on ~4.0.5; 0.2.2-rc.5 packages peer on ~4.1.0.
-  for (const version of ['4.0.4', '4.0.5', '4.1.0', '4.1.3']) assert.equal(semver.satisfies(version, range), true, version);
-  for (const version of ['4.2.0', '5.0.0', '4.0.3']) assert.equal(semver.satisfies(version, range), false, version);
+  // 0.2.1-rc.5 packages peer on ~4.0.5; 0.2.2-rc.5 on ~4.1.0; 0.3.0-rc.1 on ~4.2.0.
+  for (const version of ['4.0.4', '4.0.5', '4.1.0', '4.1.3', '4.2.0', '4.2.1']) assert.equal(semver.satisfies(version, range), true, version);
+  for (const version of ['4.3.0', '5.0.0', '4.0.3']) assert.equal(semver.satisfies(version, range), false, version);
 });
 
 // #93. An installer that resolves each peer from the profile's installation

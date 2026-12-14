@@ -5,6 +5,8 @@ import type { PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore } from '@d
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client';
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client';
 import type {} from '@deepseek-ai/dsh-client-ui-session/client';
+// 0.3 moved useSessionStatus here. Type-only, so a 0.2 host does not have to load the package.
+import type {} from '@deepseek-ai/dsh-client-ui-session-status/client';
 import type { createReaderStore } from './store.js';
 import type { OfficialSeat } from './official-slots.js';
 import type { OpenFileOptions, TurnTailOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client';
@@ -87,7 +89,7 @@ export type ReaderProps = PropsRuntime<'conversation.view'>
   & PropsStore<ReturnType<typeof createReaderStore>>
   & ReaderInjected;
 export type BlockRenderProps = Pick<ReaderProps, 'renderSlotChain' | 'loadImage' | 'fillComposer'> & {
-  official?: Pick<ReaderProps, 'renderSlot' | 'renderSlotChain' | 'officialImageLoader' | 'officialFileMentions' | 'officialPreviewFile' | 'officialHost' | 'openView'>;
+  official?: Pick<ReaderProps, 'renderSlot' | 'renderSlotChain' | 'officialImageLoader' | 'officialFileMentions' | 'officialPreviewFile' | 'officialHost' | 'openView' | 'inspectCall' | 'inspectRequest'>;
   cwd?: string;
   openFile?: (path: string, options?: OpenFileOptions) => Promise<void> | void;
   revealFile?: (path: string) => Promise<void> | void;

@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 import type { MarkdownFileMentions } from '@deepseek-ai/dsh-client-ui-primitives';
 import { MarkdownText } from './markdown/MarkdownText.js';
 import { readerPathImagesFor } from './platform-media.js';
@@ -9,7 +9,7 @@ import css from './Reader.module.css';
 const WordScope = createContext({ enabled: false, generation: 0 });
 const CODE_LABELS = { copyLabel: '复制代码', copiedLabel: '已复制' };
 
-function useSourceReveal(element: RefObject<HTMLElement>, born: number | null, generation: number) {
+function useSourceReveal(element: { readonly current: HTMLElement | null }, born: number | null, generation: number) {
   const scope = useContext(WordScope);
   const cancelled = useRef(false);
   useLayoutEffect(() => {
@@ -53,7 +53,7 @@ function MotionAtom({ children, born, generation, offset }: { children: ReactNod
 
 /** Native Think is literal text, not Markdown. Spans never alter its bytes. */
 export function MotionPlainText({ text, enabled, revision }: { text: string; enabled: boolean; revision: number }) {
-  const timeline = useRef<WordTimeline>();
+  const timeline = useRef<WordTimeline | undefined>(undefined);
   timeline.current ??= new WordTimeline();
   timeline.current.begin(text, enabled, revision, Number(document.timeline.currentTime ?? performance.now()));
   const current = timeline.current;
@@ -72,7 +72,7 @@ export function MotionMarkdown({ text, streaming, enabled, revision, fileMention
   /** Session workspace, so a relative image destination resolves to a real file. */
   cwd?: string;
 }) {
-  const timeline = useRef<WordTimeline>();
+  const timeline = useRef<WordTimeline | undefined>(undefined);
   timeline.current ??= new WordTimeline();
   timeline.current.begin(text, enabled, revision, Number(document.timeline.currentTime ?? performance.now()));
   const generation = timeline.current.generation;

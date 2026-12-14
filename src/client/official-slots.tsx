@@ -1,6 +1,6 @@
 import { createElement, memo, useEffect, useLayoutEffect, useMemo, useRef, type ComponentType, type ReactNode, type RefObject } from 'react';
 import type { Context } from '@deepseek-ai/cordis';
-import type { UseGroupAction } from '@deepseek-ai/dsh-client-ui-chat/client';
+import type { ChatPresentationPolicy, UseGroupAction, UsePresentation } from '@deepseek-ai/dsh-client-ui-chat/client';
 import type { SlotEntryDef, SlotMap, SlotSpec, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots';
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client';
 
@@ -65,7 +65,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
  * The flow's own `useGroupAction` is not in scope here; this keeps the same
  * `hidden="until-found"` contract so browser find can still reveal the row.
  */
-export function useReaderGroupAction(hidden: boolean, reveal: () => void): RefObject<HTMLDivElement> {
+export function useReaderGroupAction(hidden: boolean, reveal: () => void): RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = ref.current;
@@ -87,6 +87,21 @@ export function useReaderGroupAction(hidden: boolean, reveal: () => void): RefOb
 }
 
 export const readerGroupAction: UseGroupAction = useReaderGroupAction;
+
+/** Detailed policy so mirrored 0.3 nodes stay visible. A constant avoids presentationPolicyFor, whose arity differs on 0.2.1. */
+const READER_PRESENTATION: ChatPresentationPolicy = {
+  mode: 'detailed',
+  collapseTiming: 'completion',
+  foldedReplies: 'all',
+  foldCompletedTurns: false,
+  stepGrouping: 'none',
+  liveProcessDetail: true,
+  settledReasoningPreview: true,
+  programCallsOpen: true,
+};
+
+/** 0.3 chat nodes read this hook. 0.2 nodes ignore the extra field. */
+export const readerPresentation: UsePresentation = selector => selector(READER_PRESENTATION);
 
 // Reader draws these rows itself. Everything else, including future kinds, is
 // mirrored so the official renderer still runs inside the reading view.

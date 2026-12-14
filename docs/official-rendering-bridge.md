@@ -1,6 +1,6 @@
 # 官方能力接入说明
 
-`0.3.0` 在阅读布局上接入官方内容和控件。当前验收目标是 Harness `0.2.2-rc.5`（`dsh-v0.2.2-rc.5`，`9c2670d3bce5275e0d1610272958121af87787bb`），0.2.1 线仍受支持；0.2.2 的变化见下文「Harness 0.2.2 适配」。以下是 `0.2.1-rc.5` 时的接入要点：`conversation.chat.turnTail` 仍是 `list`。`conversation.message.images` 已拆成 `conversation.chat.message.images` 与 `conversation.chat.user.images`，Reader 分别镜像这两条 single/session 槽。`ChatNodeOwnerProps` 不再带 `openSkill` / `renderMessageImages`；`conversation.chat.node` 的 `hookContext` 需要 `useGroupAction`。`schedule-created` 和 `schedule_update` 继续走已有镜像座位，Reader 不另写这两张卡片。图标仍使用 `*Regular` 名称。开发者消息里的工具增减行用官方标题和计数，本地 Markdown 图片接受 Desktop 文件路由 `dsh-app://app/api/file`。阅读页自己呈现模型重试和进行中的过程行，所以这两处官方视图变化不改阅读布局。后续仍需维护的自有展示逻辑和升级边界见下文。
+`0.3.0` 在阅读布局上接入官方内容和控件。当前验收目标是 Harness `0.3.0-rc.1`（`dsh-v0.3.0-rc.1`，`bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`），0.2.1 线与 0.2.2 线（`>=0.2.2-rc.5`）仍受支持；0.3 的变化见下文「Harness 0.3.0-rc.1 适配」，0.2.2 的变化见「Harness 0.2.2 适配」。以下是 `0.2.1-rc.5` 时的接入要点：`conversation.chat.turnTail` 仍是 `list`。`conversation.message.images` 已拆成 `conversation.chat.message.images` 与 `conversation.chat.user.images`，Reader 分别镜像这两条 single/session 槽。`ChatNodeOwnerProps` 不再带 `openSkill` / `renderMessageImages`；`conversation.chat.node` 的 `hookContext` 需要 `useGroupAction`。`schedule-created` 和 `schedule_update` 继续走已有镜像座位，Reader 不另写这两张卡片。图标仍使用 `*Regular` 名称。开发者消息里的工具增减行用官方标题和计数，本地 Markdown 图片接受 Desktop 文件路由 `dsh-app://app/api/file`。阅读页自己呈现模型重试和进行中的过程行，所以这两处官方视图变化不改阅读布局。后续仍需维护的自有展示逻辑和升级边界见下文。
 
 ## Harness 0.2.2 适配
 
@@ -21,6 +21,23 @@
 | 新增注册：`team` 命令视图，`apply_patch`、`office_*`、`schedule_view/edit`、`subagent_fork` 工具视图 | 通过既有 keyed 镜像自动进入阅读页。 |
 | 插件安装器按含预发布的语义检查 `engines.dsh`（`@deepseek-ai/dsh-*` peer 仅在没有 `engines.dsh` 时检查） | 区间用 `-0` 上界，npm 与宿主两种语义结果一致；测试分别在两种语义下检查。`@deepseek-ai/cordis` peer 接受 `~4.1.0`。 |
 | `tools/dshx` 从 Harness 移除 | 构建用仓库内的 `tools/client-build.js`；其 `__ModuleLoader__.load({ id, factory })` 交接和平台模块表与 0.2.2 一致。`link-harness-dependencies.mjs` 的检出判断改为 `packages/client/ui-slots`。 |
+
+## Harness 0.3.0-rc.1 适配
+
+`0.4.2` 以 `0.3.0-rc.1` 重新记录兼容基线，并保留 0.2.1 与 0.2.2-rc.5 起的区间。开发依赖是 `@deepseek-ai/dsh-*@0.3.0-rc.1`、`@deepseek-ai/cordis@4.2.0`、React `19.3.1`。`@deepseek-ai/schemastery@3.20.0` 由这些包带入，阅读页不直接依赖它。
+
+| 上游变化 | 处理 |
+| --- | --- |
+| React 19.3.1：`useRef` 必须有初值，`RefObject` 的 `current` 含 `null`，`inert` 是布尔 | 阅读页按这个类型改。`useRef(undefined)` 和布尔 `inert` 在 React 18 上同样可运行。peer 保持 `^18.2.0 \|\| ^19.3.1`。 |
+| `useSessionStatus` 从 `dsh-client-ui-session` 挪到 `dsh-client-ui-session-status`，并合并进 `GlobalStandardProps` | `types.ts` 只做 type import，让 `tsc` 看见这个钩子。不把它写进 Cordis `inject` 或 `dsh.client.inject`：0.2.1 / 0.2.2 没有 `uiSession.sessionStatus`，必选注入会让插件起不来。两条线都由宿主渲染器把钩子放进标准 props。客户端 bundle 不 `require` 这个包。 |
+| `openView(view, focus)` 的 focus 改为 `ConversationFocus`（`tool-call` 或 `request`）。不接受该 kind 的视图会被忽略；chat 不接受焦点 | 工具检查改走 `inspectCall`（0.2.1、0.2.2、0.3 都有）。字符串 `openView('trajectory', id)` 只留给还没有 `inspectCall` 的宿主。`inspectRequest` 原样传给 owner，0.2 上是 `undefined`。 |
+| 「在对话中查看」以前用 `openView('chat', node.key)` | 0.2 仍先走字符串焦点，好定位那一行。随后用会话 dock 上的 `setView('chat')` 切换页签，这样 0.3 在字符串焦点被忽略之后仍能回到对话。 |
+| `ChatNodeHookContext` 新增必填 `usePresentation` | 镜像节点收到一份固定的 detailed policy（回复都可见、步骤不折叠）。不调用 `presentationPolicyFor`，因为 0.2.1 是 2 个参数、0.2.2 / 0.3 是 3 个。0.2 的节点不读这个字段。 |
+| `compaction` 节点数据可以是 `CompactionProgress`（running / interrupted / ended） | 进度显示一句状态。已提交的摘要仍走原来的压缩条。0.2 的数据没有 `kind: 'compaction-progress'`。 |
+| `session.readAttachment` 仍接收 `ImageAttachmentRef` | 沿用 0.4.0 的「先引用、再 id」适配。`fileMediaUrl`、`*Regular` 图标、`JsonBlock`、`MarkdownText`、`DiffBlock`、`writeClipboard` 的导出名没变。 |
+| ui-slots 与 markdown 源码挪到 `packages/client/*/src/client/` | `scripts/check-harness-compat.mjs` 的文件列表改到新路径。 |
+| 新增注册：`conversation.chat.aside`、`inherited-history`、action-cards 的 fence 与 turnTail、若干 toolview。没有删除注册 | `inherited-history` 和新 toolview 走现有 keyed / list 镜像。`conversation.chat.aside` 是 Chat 侧栏，阅读页不挂载 ChatView，因此不镜像。fence 委托维持 0.2.2 的决定，阅读页 fork 不接。 |
+| `@deepseek-ai/cordis` 升到 `~4.2.0` | peer 增加 `~4.2.0`，同时保留 `~4.0.4` 和 `~4.1.0`。 |
 
 ## 一个具体例子
 
@@ -76,7 +93,7 @@ npm run test:auto-fold
 
 `test:official` 使用测试目标里的真实官方 SlotRegistry、React renderer、反馈插件、ReadRow 和 Deliverables，只有远程业务服务使用内存替身。测试私有源码仅用于验证，不进入交付 bundle。浏览器验证使用本机固定的 Codex Playwright runtime，不附着用户会话。
 
-CI 的 `verify` 从 `compat/harness.json` 的 `harnessVersion` 拼出 `dsh-v` 标签再克隆（当前是 `dsh-v0.2.2-rc.5`），跑单元测试、覆盖率和兼容构建。它不跑 `browser-runtime`，也不跑 `test:official`：runner 上没有这套固定 Chromium，再准备一棵装好依赖的 Harness 也放不进 10 分钟的作业。2026-11-20 在本机跑过：`browser-runtime`（3 个测试，用户/steering 镜像）在 0.2.1-rc.5 和 0.2.2-rc.5 都通过。`test:official` 两条线都没有通过。0.2.2 的夹具在官方 `MessageFeedbackActions`（`props.useAccess is not a function`）和 `ReadRow`（`args.complete`）里崩溃，随后等不到「好的回答」。0.2.1 的打包解析不到已安装 store 包旁边的 `zustand` 和 `immer`。没有在真实 Host 会话里点过阅读页。
+CI 的 `verify` 从 `compat/harness.json` 的 `harnessVersion` 拼出 `dsh-v` 标签再克隆（当前是 `dsh-v0.3.0-rc.1`），跑单元测试、覆盖率和兼容构建。它不跑 `browser-runtime`，也不跑 `test:official`：runner 上没有这套固定 Chromium，再准备一棵装好依赖的 Harness 也放不进 10 分钟的作业。2026-11-20 在本机跑过：`browser-runtime`（3 个测试，用户/steering 镜像）在 0.2.1-rc.5 和 0.2.2-rc.5 都通过。`test:official` 两条线都没有通过。0.2.2 的夹具在官方 `MessageFeedbackActions`（`props.useAccess is not a function`）和 `ReadRow`（`args.complete`）里崩溃，随后等不到「好的回答」。0.2.1 的打包解析不到已安装 store 包旁边的 `zustand` 和 `immer`。没有在真实 Host 会话里点过阅读页。0.4.2 没有在 0.3.0-rc.1 上重跑这两项。
 
 `test:auto-fold` 使用真实 Reader 和独立的全局、会话 store，验证关闭后阅读再开启、此前步骤、设置同步、文本选择及连续切换；分别覆盖普通动画和减少动态效果。
 

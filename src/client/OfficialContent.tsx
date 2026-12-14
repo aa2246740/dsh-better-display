@@ -3,7 +3,8 @@ import type { AssistantActionOwnerProps, ChatConversationViewNode, ChatNode, Tur
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store';
 import type { AssistantBlock, ToolCallBlock } from '@deepseek-ai/dsh-client-ui-conversation/client';
 type MessageId = AssistantActionOwnerProps['messageId'];
-import { OFFICIAL_SEATS, readerGroupAction } from './official-slots.js';
+import { callStringOpenView } from './conversation-view.js';
+import { OFFICIAL_SEATS, readerGroupAction, readerPresentation } from './official-slots.js';
 import type { BlockRenderProps } from './types.js';
 import { chatSeatProps, turnTailAnchorProps } from './chat-seat.js';
 import { Blocks } from './Blocks.js';
@@ -34,13 +35,16 @@ export function OfficialTool({ official, block, toolName, cwd, openFile, fallbac
       openFile: openFile ?? (() => {}),
       loadImage: official.officialImageLoader,
       useDisclosure: useToolDisclosure,
-      inspect: () => official.openView('trajectory', block.callId),
+      inspect: () => {
+        if (official.inspectCall) official.inspectCall(block.callId);
+        else callStringOpenView(official.openView, 'trajectory', block.callId);
+      },
     }, { entryKey: toolName, hookContext: { callId: block.callId, assistant: undefined }, fallback })}
   </div>;
 }
 
 function nodeHookContext(turnData: unknown, disclosureReset: ReturnType<typeof createSnapshotStore<number>>) {
-  return { turnData, disclosureReset, useGroupAction: readerGroupAction };
+  return { turnData, disclosureReset, useGroupAction: readerGroupAction, usePresentation: readerPresentation };
 }
 
 export function OfficialNode({ node, fallback, ...render }: BlockRenderProps & { node: ChatConversationViewNode; fallback: ReactNode }) {

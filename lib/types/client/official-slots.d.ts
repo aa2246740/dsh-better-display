@@ -1,6 +1,6 @@
 import { type RefObject } from 'react';
 import type { Context } from '@deepseek-ai/cordis';
-import type { UseGroupAction } from '@deepseek-ai/dsh-client-ui-chat/client';
+import type { UseGroupAction, UsePresentation } from '@deepseek-ai/dsh-client-ui-chat/client';
 import type { SlotEntryDef, SlotMap, SlotSpec, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots';
 /**
  * RC2 composition adapter. Only public registry operations are used. We lend
@@ -58,8 +58,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
  * The flow's own `useGroupAction` is not in scope here; this keeps the same
  * `hidden="until-found"` contract so browser find can still reveal the row.
  */
-export declare function useReaderGroupAction(hidden: boolean, reveal: () => void): RefObject<HTMLDivElement>;
+export declare function useReaderGroupAction(hidden: boolean, reveal: () => void): RefObject<HTMLDivElement | null>;
 export declare const readerGroupAction: UseGroupAction;
+/** 0.3 chat nodes read this hook. 0.2 nodes ignore the extra field. */
+export declare const readerPresentation: UsePresentation;
 /** Official `AssistantNodeView` registers at priority 0. Lower wins. */
 export declare const OFFICIAL_ASSISTANT_PRIORITY = 0;
 /**

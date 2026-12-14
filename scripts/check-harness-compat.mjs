@@ -11,8 +11,8 @@ const harness = resolve(process.env.DSHX_HARNESS?.trim() || readFileSync(join(ho
 const baselineFile = join(root, 'compat/harness.json');
 const ts = createRequire(join(root, 'package.json'))('typescript');
 const files = [
-  'packages/client/ui-slots/src/index.ts',
-  'packages/client/ui-slots/src/renderer.ts',
+  'packages/client/ui-slots/src/client/index.ts',
+  'packages/client/ui-slots/src/client/renderer.ts',
   'packages/client/ui-renderer/src/client/registry.ts',
   'packages/client/ui-renderer/src/client/scoped-slots.tsx',
   'packages/client/ui-chat/src/client/contract/slots.ts',
@@ -24,7 +24,7 @@ const files = [
   'packages/client/ui-chat/src/client/chat/TurnTailNodeView.tsx',
   'packages/client/ui-chat/src/client/chat/TurnProcessNodeView.tsx',
   'packages/client/ui-tool/src/client/tool/models/tool-call-model.ts',
-  ...['MarkdownText.tsx', 'render.tsx', 'parse.ts', 'incremental.ts', 'katex.tsx'].map(name => `packages/client/ui-primitives/src/markdown/${name}`),
+  ...['MarkdownText.tsx', 'render.tsx', 'parse.ts', 'incremental.ts', 'katex.tsx'].map(name => `packages/client/ui-primitives/src/client/markdown/${name}`),
 ];
 const hashes = Object.fromEntries(files.map(file => [file, createHash('sha256').update(readFileSync(join(harness, file))).digest('hex')]));
 const registrations = [];

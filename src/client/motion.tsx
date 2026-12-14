@@ -17,7 +17,7 @@ export function useMotionAllowed(enabled: boolean): boolean {
   return enabled && !reduced;
 }
 
-export function usePinnedSelection(root: RefObject<HTMLElement>, selector = '[data-reader-answer], [data-reader-body], [data-reader-process]'): readonly string[] {
+export function usePinnedSelection(root: { readonly current: HTMLElement | null }, selector = '[data-reader-answer], [data-reader-body], [data-reader-process]'): readonly string[] {
   const [keys, setKeys] = useState<readonly string[]>([]);
   useEffect(() => {
     const update = () => {
@@ -90,7 +90,7 @@ export function StatusText({ text, motion, shimmer = false }: { text: string; mo
 
 export function Disclosure({ open, onChange, label, controls, buttonRef, ariaLabel }: {
   open: boolean; onChange: (value: boolean) => void; label: ReactNode;
-  controls?: string; buttonRef?: RefObject<HTMLButtonElement>;
+  controls?: string; buttonRef?: RefObject<HTMLButtonElement | null>;
   ariaLabel?: string;
 }) {
   const name = ariaLabel ?? '思考与过程';
@@ -105,7 +105,7 @@ export function Disclosure({ open, onChange, label, controls, buttonRef, ariaLab
 /** Supplemental details stay in source order beside their own narration. */
 export function ProcessFragment({ open, motion, onRead, returnFocusTo, nodeKey, children, framed = false }: {
   open: boolean; motion: boolean; onRead: () => void; nodeKey: string;
-  returnFocusTo: RefObject<HTMLElement>; children: ReactNode; framed?: boolean;
+  returnFocusTo: { readonly current: HTMLElement | null }; children: ReactNode; framed?: boolean;
 }) {
   const body = useRef<HTMLDivElement>(null);
   const running = useRef<Animation | null>(null);
@@ -165,7 +165,7 @@ export function ProcessFragment({ open, motion, onRead, returnFocusTo, nodeKey, 
   }, [open, motion, returnFocusTo]);
   if (!open && !present) return null;
   return <div ref={body} className={css.disclosureBody} data-reader-process data-reader-process-key={nodeKey} data-ud-motion="reader-process-size"
-    aria-hidden={!open} onPointerDown={() => { if (open) onRead(); }} onFocusCapture={() => { if (open) onRead(); }} {...(!open ? { inert: '' } : {})}>
+    aria-hidden={!open} onPointerDown={() => { if (open) onRead(); }} onFocusCapture={() => { if (open) onRead(); }} {...(!open ? { inert: true } : {})}>
     <div className={framed ? css.processFrame : css.processContents}>{children}</div>
   </div>;
 }
@@ -340,7 +340,7 @@ function focusSurvivesRetire(element: HTMLElement): void {
 }
 
 // DOM-only behavior: the native Session remains the sole source of business data.
-export function useReadingScroll(root: RefObject<HTMLElement>, motion: boolean): {
+export function useReadingScroll(root: { readonly current: HTMLElement | null }, motion: boolean): {
   detached: boolean;
   jump: () => void;
   /** Stop tail-follow so a rail landing is not pulled back to the live bottom. */

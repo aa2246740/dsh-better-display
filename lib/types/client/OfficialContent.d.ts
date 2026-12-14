@@ -15,7 +15,7 @@ export declare function OfficialTool({ official, block, toolName, cwd, openFile,
 export declare function OfficialNode({ node, fallback, ...render }: BlockRenderProps & {
     node: ChatConversationViewNode;
     fallback: ReactNode;
-}): string | number | boolean | Iterable<ReactNode> | import("react").JSX.Element | null | undefined;
+}): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("react").JSX.Element | null | undefined;
 type AssistantBodyProps = BlockRenderProps & {
     node: ChatNode<'assistant-step'>;
     blocks: readonly AssistantBlock[];
@@ -30,7 +30,7 @@ type AssistantBodyProps = BlockRenderProps & {
  * it; Reader markdown is the fallback when no replacement is registered.
  * The caller keeps reasoning blocks on the reading card.
  */
-export declare function OfficialAssistantBody({ node, blocks, streaming, holdFormatting, startedAt, interrupted, liveText, ...render }: AssistantBodyProps): string | number | boolean | Iterable<ReactNode> | import("react").JSX.Element | null | undefined;
+export declare function OfficialAssistantBody({ node, blocks, streaming, holdFormatting, startedAt, interrupted, liveText, ...render }: AssistantBodyProps): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("react").JSX.Element | null | undefined;
 /**
  * `anchorTurn` is the turn number for the host's `data-turn-tail` anchor; omit
  * it and the wrapper carries none. The wrapper stays `display: contents`.

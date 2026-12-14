@@ -17,7 +17,7 @@ export declare class BlockBoundary extends Component<{
         failed: boolean;
         detail: string;
     };
-    render(): string | number | boolean | Iterable<ReactNode> | import("react").JSX.Element | null | undefined;
+    render(): string | number | bigint | boolean | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | import("react").JSX.Element | null | undefined;
 }
 export declare const ImageBlock: import("react").MemoExoticComponent<({ attachment, loadImage }: {
     attachment: ImageAttachmentRef;
