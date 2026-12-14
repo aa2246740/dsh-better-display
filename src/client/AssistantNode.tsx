@@ -1,5 +1,4 @@
 import { Fragment, memo } from 'react';
-import type { RefObject } from 'react';
 import type { ChatConversationViewNode, ChatNode, ChatNodeKind } from '@deepseek-ai/dsh-client-ui-chat/client';
 import { Blocks, CopyAnswer } from './Blocks.js';
 import { ReasoningCard } from './ReasoningCard.js';
@@ -20,7 +19,7 @@ type SeatProps = BlockRenderProps & Pick<ReaderProps, 'useChat' | 'sessionId'> &
 };
 
 export const AssistantNode = memo(function AssistantNode({ useChat, nodeKey, boundary, processOpen = false, pinned = false, folded = false, partStart, seamSummary, seamAfter = false, motion, onRead, returnFocusTo, ...render }: SeatProps & {
-  motion: boolean; onRead: () => void; returnFocusTo: RefObject<HTMLButtonElement>; partStart?: number; folded?: boolean;
+  motion: boolean; onRead: () => void; returnFocusTo: { readonly current: HTMLElement | null }; partStart?: number; folded?: boolean;
   seamSummary?: string; seamAfter?: boolean;
 }) {
   const node = useChat(snapshot => snapshot.nodes.get(nodeKey));

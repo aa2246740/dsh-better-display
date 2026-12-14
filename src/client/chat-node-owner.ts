@@ -2,6 +2,7 @@ import type {
   ChatNodeOwnerProps,
   TurnTailOwnerProps
 } from '@deepseek-ai/dsh-client-ui-chat/client';
+import { callStringOpenView } from './conversation-view.js';
 import type { BlockRenderProps } from './types.js';
 
 /**
@@ -16,19 +17,25 @@ import type { BlockRenderProps } from './types.js';
  * the host. Restoring the owner prop keeps a 0.2.1 renderer from throwing,
  * and the optional second argument is forwarded so a 0.2.2 context menu still
  * reaches `forClosing`.
+ *
+ * 0.3 `openView` accepts only `{ kind: 'tool-call' | 'request' }` and ignores
+ * a string. `inspectCall` exists on 0.2.1, 0.2.2, and 0.3. The string
+ * `openView('trajectory', id)` remains the fallback for a host that has not
+ * published `inspectCall`. `inspectRequest` is required on 0.3 and absent on 0.2.
  */
 export function chatNodeOwner(
   render: Pick<BlockRenderProps, 'cwd' | 'openFile' | 'forkAt'>,
   official: Pick<
     NonNullable<BlockRenderProps['official']>,
-    'openView' | 'officialImageLoader' | 'officialFileMentions'
+    'openView' | 'inspectCall' | 'inspectRequest' | 'officialImageLoader' | 'officialFileMentions'
   >
 ): ChatNodeOwnerProps {
   const owner = {
     cwd: render.cwd,
     openFile: render.openFile ?? (() => {}),
     forkAt: render.forkAt ?? (() => {}),
-    inspectCall: (callId: string) => official.openView('trajectory', callId),
+    inspectCall: official.inspectCall ?? ((callId: string) => { callStringOpenView(official.openView, 'trajectory', callId); }),
+    inspectRequest: official.inspectRequest,
     loadImage: official.officialImageLoader,
     fileMentions: (tail: TurnTailOwnerProps, getFileTriggerProps?: (path: string) => unknown) =>
       official.officialFileMentions(tail, getFileTriggerProps)

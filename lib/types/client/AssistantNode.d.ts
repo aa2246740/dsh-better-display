@@ -1,4 +1,3 @@
-import type { RefObject } from 'react';
 import type { TurnBoundary } from './projection.js';
 import type { BlockRenderProps, ReaderProps } from './types.js';
 type SeatProps = BlockRenderProps & Pick<ReaderProps, 'useChat' | 'sessionId'> & {
@@ -10,7 +9,9 @@ type SeatProps = BlockRenderProps & Pick<ReaderProps, 'useChat' | 'sessionId'> &
 export declare const AssistantNode: import("react").MemoExoticComponent<({ useChat, nodeKey, boundary, processOpen, pinned, folded, partStart, seamSummary, seamAfter, motion, onRead, returnFocusTo, ...render }: SeatProps & {
     motion: boolean;
     onRead: () => void;
-    returnFocusTo: RefObject<HTMLButtonElement>;
+    returnFocusTo: {
+        readonly current: HTMLElement | null;
+    };
     partStart?: number;
     folded?: boolean;
     seamSummary?: string;

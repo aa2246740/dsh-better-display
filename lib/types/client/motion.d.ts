@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from 'react';
 export declare function useMotionAllowed(enabled: boolean): boolean;
-export declare function usePinnedSelection(root: RefObject<HTMLElement>, selector?: string): readonly string[];
+export declare function usePinnedSelection(root: {
+    readonly current: HTMLElement | null;
+}, selector?: string): readonly string[];
 export declare function StatusText({ text, motion, shimmer }: {
     text: string;
     motion: boolean;
@@ -11,7 +13,7 @@ export declare function Disclosure({ open, onChange, label, controls, buttonRef,
     onChange: (value: boolean) => void;
     label: ReactNode;
     controls?: string;
-    buttonRef?: RefObject<HTMLButtonElement>;
+    buttonRef?: RefObject<HTMLButtonElement | null>;
     ariaLabel?: string;
 }): import("react").JSX.Element;
 /** Supplemental details stay in source order beside their own narration. */
@@ -20,7 +22,9 @@ export declare function ProcessFragment({ open, motion, onRead, returnFocusTo, n
     motion: boolean;
     onRead: () => void;
     nodeKey: string;
-    returnFocusTo: RefObject<HTMLElement>;
+    returnFocusTo: {
+        readonly current: HTMLElement | null;
+    };
     children: ReactNode;
     framed?: boolean;
 }): import("react").JSX.Element | null;
@@ -55,7 +59,9 @@ export declare function RetiringTurns<T extends {
     groups: readonly T[];
     render: (group: T) => ReactNode;
 }): import("react").JSX.Element;
-export declare function useReadingScroll(root: RefObject<HTMLElement>, motion: boolean): {
+export declare function useReadingScroll(root: {
+    readonly current: HTMLElement | null;
+}, motion: boolean): {
     detached: boolean;
     jump: () => void;
     /** Stop tail-follow so a rail landing is not pulled back to the live bottom. */

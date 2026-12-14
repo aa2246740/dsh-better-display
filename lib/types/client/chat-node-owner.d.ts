@@ -12,6 +12,11 @@ import type { BlockRenderProps } from './types.js';
  * the host. Restoring the owner prop keeps a 0.2.1 renderer from throwing,
  * and the optional second argument is forwarded so a 0.2.2 context menu still
  * reaches `forClosing`.
+ *
+ * 0.3 `openView` accepts only `{ kind: 'tool-call' | 'request' }` and ignores
+ * a string. `inspectCall` exists on 0.2.1, 0.2.2, and 0.3. The string
+ * `openView('trajectory', id)` remains the fallback for a host that has not
+ * published `inspectCall`. `inspectRequest` is required on 0.3 and absent on 0.2.
  */
-export declare function chatNodeOwner(render: Pick<BlockRenderProps, 'cwd' | 'openFile' | 'forkAt'>, official: Pick<NonNullable<BlockRenderProps['official']>, 'openView' | 'officialImageLoader' | 'officialFileMentions'>): ChatNodeOwnerProps;
+export declare function chatNodeOwner(render: Pick<BlockRenderProps, 'cwd' | 'openFile' | 'forkAt'>, official: Pick<NonNullable<BlockRenderProps['official']>, 'openView' | 'inspectCall' | 'inspectRequest' | 'officialImageLoader' | 'officialFileMentions'>): ChatNodeOwnerProps;
 //# sourceMappingURL=chat-node-owner.d.ts.map

@@ -95,7 +95,7 @@ function FlowCell({ hidden, instant, motion, rowKey, children, summary = false }
     // it the animation was never cancelled at all and every folded cell kept one.
   }, [hidden, instant, motion, present]);
   return <div ref={ref} className={css.flowCell} data-flow-key={rowKey} data-flow-summary={summary || undefined}
-    hidden={hidden && !present} aria-hidden={hidden || undefined} {...(hidden ? { inert: '' } : {})}>
+    hidden={hidden && !present} aria-hidden={hidden || undefined} {...(hidden ? { inert: true } : {})}>
     {present && <div className={css.flowCellInner}>{children}</div>}
   </div>;
 }

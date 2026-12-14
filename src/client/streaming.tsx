@@ -7,7 +7,7 @@ export const StreamMotionContext = createContext<{ enabled: boolean; activatedAt
 export function useStreamingText(source: string, streaming: boolean, options: { startedAt?: number; interrupted: boolean; selected: boolean }) {
   const { enabled, activatedAt, paused = false, resumed = false } = useContext(StreamMotionContext);
   const fresh = resumed || (options.startedAt ?? 0) >= activatedAt;
-  const buffer = useRef<StreamBuffer>();
+  const buffer = useRef<StreamBuffer | undefined>(undefined);
   // Only newly mounted content after a fold uses the catch-up path. History and
   // user-opened drawers stay immediate; already mounted prefixes never replay.
   if (!buffer.current) buffer.current = new StreamBuffer(enabled && (streaming || resumed) && fresh ? '' : source);
